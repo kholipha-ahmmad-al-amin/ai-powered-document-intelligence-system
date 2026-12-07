@@ -17,7 +17,7 @@
 //   text in D1 (documents.extracted_text) and marks storage as
 //   "d1_fallback" in processing_history. No upload is lost.
 
-import { extractInvoice, csvToText, isValidPdf, isValidPng, isValidJpeg, isValidXlsx, isValidXls, isValidTiff } from "./extract.ts";
+import { extractInvoice, csvToText, normalizeMarkdownTables, isValidPdf, isValidPng, isValidJpeg, isValidXlsx, isValidXls, isValidTiff } from "./extract.ts";
 import { validateInvoice, statusFor } from "./validate.ts";
 import type { ExtractedInvoice, QueueMessage, ValidationError } from "./types.ts";
 
@@ -153,16 +153,41 @@ async function processDocument(env: Env, msg: QueueMessage): Promise<void> {
   try {
     let text = msg.text_fallback || "";
     // R2 path: fetch the stored file and convert it with Workers AI.
+    // The Blob MUST carry a MIME type: without one toMarkdown cannot
+    // detect the format and rejects the call. Fall back to the file
+    // extension when the browser did not send a MIME type.
     if (msg.r2_key && env.DOCS_BUCKET) {
       const obj = await env.DOCS_BUCKET.get(msg.r2_key);
       if (!obj) throw new Error("File not found in R2");
-      const converted = await env.AI.toMarkdown([
-        { name: msg.filename, blob: new Blob([await obj.arrayBuffer()]) },
-      ]);
-      text = converted.map((c) => ("data" in c ? (c as { data: string }).data : "") || "").join("\n");
+      const extMime: Record<string, string> = {
+        ".pdf": "application/pdf",
+        ".png": "image/png",
+        ".jpg": "image/jpeg",
+        ".jpeg": "image/jpeg",
+        ".tiff": "image/tiff",
+        ".tif": "image/tiff",
+        ".xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        ".xls": "application/vnd.ms-excel",
+        ".csv": "text/csv",
+      };
+      const lowerName = msg.filename.toLowerCase();
+      const ext = "." + lowerName.split(".").pop();
+      const mimeType = (msg.mime_type && msg.mime_type !== "application/octet-stream" ? msg.mime_type : null) || extMime[ext] || "application/octet-stream";
+      try {
+        const converted = await env.AI.toMarkdown([
+          { name: msg.filename, blob: new Blob([await obj.arrayBuffer()], { type: mimeType }) },
+        ]);
+        const convertedText = converted.map((c) => ("data" in c ? (c as { data: string }).data : "") || "").join("\n");
+        if (convertedText.trim()) text = convertedText;
+      } catch (e) {
+        // toMarkdown failure must not lose the document when a text
+        // fallback exists (CSV uploads). Only fail when no text at all.
+        if (!text.trim()) throw e;
+      }
     }
 
     if (!text.trim()) throw new Error("No text could be extracted from this document");
+    text = normalizeMarkdownTables(text);
 
     let extracted = extractInvoice(text);
     // Second pass with Workers AI only when a required field is missing.
@@ -350,7 +375,12 @@ export default {
           if (ids.length > 0) {
             const placeholders = ids.map(() => "?").join(",");
             const rows = await env.DB.prepare(`SELECT * FROM documents WHERE id IN (${placeholders})`).bind(...ids).all();
-            return json({ mode: "semantic", documents: rows.results });
+            if (rows.results.length > 0) {
+              return json({ mode: "semantic", documents: rows.results });
+            }
+            // Vectorize still holds ids for documents that were deleted
+            // from D1: fall through to keyword search instead of
+            // returning an empty semantic result.
           }
         }
       } catch {

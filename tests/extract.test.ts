@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { extractInvoice, csvToText, isValidPdf, isValidXlsx, isValidXls, isValidTiff } from "../worker/src/extract.ts";
+import { extractInvoice, csvToText, normalizeMarkdownTables, isValidPdf, isValidXlsx, isValidXls, isValidTiff } from "../worker/src/extract.ts";
 import { validateInvoice } from "../worker/src/validate.ts";
 
 const SAMPLE = `Invoice Number: INV-2026-001
@@ -68,4 +68,20 @@ test("file format guards reject bad bytes", () => {
   assert.equal(isValidTiff(new Uint8Array([0x49, 0x49, 0x2a, 0x00])), true);
   assert.equal(isValidTiff(new Uint8Array([0x4d, 0x4d, 0x00, 0x2a])), true);
   assert.equal(isValidTiff(new Uint8Array([1, 2, 3, 4])), false);
+});
+
+test("markdown tables from toMarkdown convert to extractable text", () => {
+  const md = `| Invoice Number | INV-2026-005 | __EMPTY | __EMPTY_1 |
+|---|---|---|---|
+| Supplier | Rajshahi Agro | | |
+| Fertilizer Bag | 8 | 900.0 | 7200.0 |
+| Subtotal | 9600.0 | | |
+| Total | 10560.0 | | |`;
+  const r = extractInvoice(normalizeMarkdownTables(md));
+  assert.equal(r.invoice_number, "INV-2026-005");
+  assert.equal(r.supplier_name, "Rajshahi Agro");
+  assert.equal(r.subtotal, 9600);
+  assert.equal(r.total, 10560);
+  assert.equal(r.line_items.length, 1);
+  assert.equal(r.line_items[0].description, "Fertilizer Bag");
 });

@@ -55,6 +55,35 @@ function parseLineItems(text: string): LineItem[] {
   return items;
 }
 
+// Workers AI toMarkdown returns spreadsheets as Markdown tables, such as
+// "| Invoice Number | INV-2026-005 |" and "| Fertilizer Bag | 8 | 900.0 | 7200.0 |".
+// The rule extractor reads "Label: value" lines and CSV-style line items,
+// so convert table rows into that shape before extraction. Separator rows
+// and __EMPTY columns are dropped.
+export function normalizeMarkdownTables(text: string): string {
+  const out: string[] = [];
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line.startsWith("|")) {
+      out.push(line);
+      continue;
+    }
+    const cells = line.split("|").map((c) => c.trim()).filter((c) => c.length > 0 && !/^__EMPTY/.test(c));
+    if (cells.length === 0) continue;
+    if (cells.every((c) => /^-+$/.test(c))) continue;
+    if (cells.length === 2 && /^[A-Za-z ]+$/.test(cells[0])) {
+      out.push(`${cells[0]}: ${cells[1]}`);
+      continue;
+    }
+    if (cells.length >= 4 && /^\d+(\.\d+)?$/.test(cells[1]) && /^-?[\d,]+(\.\d+)?$/.test(cells[2]) && /^-?[\d,]+(\.\d+)?$/.test(cells[3])) {
+      out.push(`${cells[0]},${cells[1]},${cells[2]},${cells[3]}`);
+      continue;
+    }
+    out.push(cells.join(" "));
+  }
+  return out.join("\n");
+}
+
 export function extractInvoice(text: string): ExtractedInvoice {
   const invoice_number =
     textAfter(text, /invoice\s*(?:no|number|#)\s*[:#]?\s*([A-Za-z0-9][A-Za-z0-9\-\/]{2,})/i) || null;
