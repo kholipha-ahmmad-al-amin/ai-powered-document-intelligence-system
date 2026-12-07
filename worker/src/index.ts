@@ -217,6 +217,19 @@ async function processDocument(env: Env, msg: QueueMessage): Promise<void> {
     } catch {
       // Search indexing must never fail a completed extraction.
     }
+    // Auto-delete the original file from R2 now that extraction is
+    // done. The extracted text and JSON stay in D1, so the frontend
+    // keeps working, but the uploaded file does not pile up in R2
+    // and a stranger cannot keep filling the bucket. Failed jobs
+    // keep their file so Reprocess still has something to retry.
+    if (msg.r2_key && env.DOCS_BUCKET) {
+      try {
+        await env.DOCS_BUCKET.delete(msg.r2_key);
+        await logHistory(env, msg.document_id, "r2_deleted", `Original file removed from R2 after extraction, status ${status}`);
+      } catch {
+        // A missed delete must never fail the extraction.
+      }
+    }
     void status;
   } catch (err) {
     const message = err instanceof Error ? err.message : "Processing failed";

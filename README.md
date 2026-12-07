@@ -54,7 +54,10 @@ in total. These caps keep the demo inside the Cloudflare free tier.
 - Queues: 10,000 operations/day.
 - D1: 5M rows read/day, 100,000 rows written/day, 5 GB storage.
 - R2: 10 GB storage, free egress. Bucket `doc-intelligence-files`
-  stores uploaded files.
+  stores uploaded files. The original file is deleted from R2
+  automatically once extraction finishes, the extracted text and
+  JSON stay in D1, so uploads cannot pile up in the bucket. Failed
+  jobs keep their file so Reprocess can retry.
 - Vectorize: 30M queried dimensions/month, 5M stored dimensions.
 
 ## Local development
