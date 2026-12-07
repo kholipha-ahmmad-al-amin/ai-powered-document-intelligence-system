@@ -1,0 +1,10 @@
+Invoice Number: INV-2026-004
+Invoice Date: 2026-11-18
+Supplier: Khulna Electronics
+Customer: Care Guide BD
+Currency: BDT
+50 x LED Bulb - 6000.00
+10 x Extension Board - 3500.00
+Subtotal: 9500.00
+Tax: 950.00
+Total: 10450.00

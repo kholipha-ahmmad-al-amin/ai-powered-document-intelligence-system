@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.dev.vars
+.wrangler/
+.venv/
+__pycache__/
+*.db
+evaluation/samples/*.pdf
+evaluation/samples/*.png
+evaluation/samples/*.xlsx
+evaluation/samples/*.xls
+evaluation/samples/*.tiff
+evaluation/samples/*.tif
+evaluation/samples/*.jpg
+evaluation/samples/*.jpeg

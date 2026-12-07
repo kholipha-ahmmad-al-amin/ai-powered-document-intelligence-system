@@ -1,0 +1,10 @@
+Invoice Number: INV-2026-003
+Invoice Date: 2026-11-17
+Supplier: Sylhet Textiles
+Customer: Care Guide BD
+Currency: BDT
+20 x Cotton Fabric - 3000.00
+5 x Thread Roll - 400.00
+Subtotal: 3400.00
+Tax: 340.00
+Total: 3740.00

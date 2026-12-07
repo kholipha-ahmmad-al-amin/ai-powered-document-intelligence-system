@@ -1,0 +1,10 @@
+Invoice Number: INV-2026-001
+Invoice Date: 2026-11-15
+Supplier: Dhaka Traders Ltd
+Customer: Care Guide BD
+Currency: BDT
+2 x Office Chair - 1000.00
+1 x Desk Lamp - 500.00
+Subtotal: 1500.00
+Tax: 150.00
+Total: 1650.00

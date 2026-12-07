@@ -1,0 +1,10 @@
+Invoice Number: INV-2026-008
+Invoice Date: 2026-11-21
+Supplier: Mymensingh Furniture
+Customer: Care Guide BD
+Currency: BDT
+2 x Wooden Table - 8000.00
+1 x Chair Set - 2500.00
+Subtotal: 10500.00
+Tax: 1050.00
+Total: 12000.00

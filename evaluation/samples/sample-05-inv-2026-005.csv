@@ -1,0 +1,11 @@
+Invoice Number,INV-2026-005
+Invoice Date,2026-11-19
+Supplier,Rajshahi Agro
+Customer,Care Guide BD
+Currency,BDT
+Description,Quantity,Unit Price,Amount
+Fertilizer Bag,8,900.0,7200.0
+Seed Pack,20,120.0,2400.0
+Subtotal,9600.0
+Tax,960.0
+Total,10560.0

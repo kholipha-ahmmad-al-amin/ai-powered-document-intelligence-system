@@ -1,0 +1,10 @@
+Invoice Number: INV-2026-006
+Invoice Date: 2026-11-20
+Supplier: Barisal Pharma
+Customer: Care Guide BD
+Currency: BDT
+100 x Paracetamol Box - 4500.00
+20 x Vitamin Syrup - 2400.00
+Subtotal: 6900.00
+Tax: 345.00
+Total: 7245.00

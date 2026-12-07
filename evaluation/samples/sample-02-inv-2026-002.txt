@@ -1,0 +1,10 @@
+Invoice Number: INV-2026-002
+Invoice Date: 2026-11-16
+Supplier: Chittagong Foods Ltd
+Customer: Care Guide BD
+Currency: BDT
+10 x Rice 25kg - 1200.00
+4 x Cooking Oil 5L - 1800.00
+Subtotal: 3000.00
+Tax: 150.00
+Total: 3150.00

@@ -1,0 +1,103 @@
+{
+  "dataset_size": 10,
+  "field_accuracy": 1,
+  "status_accuracy": 1,
+  "success_rate": 0.6,
+  "needs_review_rate": 0.3,
+  "failure_rate": 0.1,
+  "completed": 6,
+  "needs_review": 3,
+  "failed": 1,
+  "avg_processing_ms": 1,
+  "total_ms": 5,
+  "per_file": [
+    {
+      "file": "sample-01-inv-2026-001.pdf",
+      "expect": "completed",
+      "got": "completed",
+      "ms": 2,
+      "errors": [],
+      "fields_correct": "8/8"
+    },
+    {
+      "file": "sample-02-inv-2026-002.pdf",
+      "expect": "completed",
+      "got": "completed",
+      "ms": 1,
+      "errors": [],
+      "fields_correct": "8/8"
+    },
+    {
+      "file": "sample-03-inv-2026-003.png",
+      "expect": "completed",
+      "got": "completed",
+      "ms": 0,
+      "errors": [],
+      "fields_correct": "8/8"
+    },
+    {
+      "file": "sample-04-inv-2026-004.xlsx",
+      "expect": "completed",
+      "got": "completed",
+      "ms": 1,
+      "errors": [],
+      "fields_correct": "8/8"
+    },
+    {
+      "file": "sample-05-inv-2026-005.csv",
+      "expect": "completed",
+      "got": "completed",
+      "ms": 0,
+      "errors": [],
+      "fields_correct": "8/8"
+    },
+    {
+      "file": "sample-06-inv-2026-006-poor-scan.png",
+      "expect": "completed",
+      "got": "completed",
+      "ms": 0,
+      "errors": [],
+      "fields_correct": "8/8"
+    },
+    {
+      "file": "sample-07-inv-2026-001.pdf",
+      "expect": "needs_review",
+      "got": "needs_review",
+      "ms": 0,
+      "errors": [
+        "DUPLICATE_INVOICE"
+      ],
+      "fields_correct": "8/8"
+    },
+    {
+      "file": "sample-08-inv-2026-008.pdf",
+      "expect": "needs_review",
+      "got": "needs_review",
+      "ms": 0,
+      "errors": [
+        "TOTAL_MISMATCH"
+      ],
+      "fields_correct": "8/8"
+    },
+    {
+      "file": "sample-09-inv-2026-009.csv",
+      "expect": "needs_review",
+      "got": "needs_review",
+      "ms": 0,
+      "errors": [
+        "MISSING_FIELD"
+      ],
+      "fields_correct": "8/8"
+    },
+    {
+      "file": "sample-10-inv-2026-010-corrupt.pdf",
+      "expect": "failed",
+      "got": "failed",
+      "ms": 1,
+      "errors": [
+        "PROCESSING_FAILED"
+      ],
+      "fields_correct": "0/8"
+    }
+  ]
+}

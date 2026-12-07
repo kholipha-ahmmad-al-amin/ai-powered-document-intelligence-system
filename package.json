@@ -1,0 +1,22 @@
+{
+  "description": "AI-Powered Document Intelligence System on Cloudflare free tier",
+  "devDependencies": {
+    "typescript": "^5.7.0",
+    "wrangler": "^4.171.1"
+  },
+  "name": "doc-intelligence-cloudflare",
+  "private": true,
+  "scripts": {
+    "build:frontend": "npm --prefix frontend run build",
+    "deploy:worker": "npx wrangler deploy",
+    "dev:worker": "npx wrangler dev",
+    "eval": "node evaluation/run_evaluation.mjs",
+    "test": "node --test tests/extract.test.ts",
+    "typecheck": "npx tsc --noEmit -p tsconfig.json"
+  },
+  "type": "module",
+  "version": "1.0.0",
+  "dependencies": {
+    "@cloudflare/workers-types": "^5.20261205.1"
+  }
+}
