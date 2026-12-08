@@ -3,7 +3,7 @@ import { listDocuments, uploadDocuments, getDocument, correctDocument, reprocess
 
 function Field({ label, value }) {
   return (
-    <p>
+    <p className="field">
       <strong>{label}: </strong>
       {value === null || value === undefined || value === "" ? "Not found" : String(value)}
     </p>
@@ -74,53 +74,60 @@ export default function App() {
   }
 
   return (
-    <div>
-      <header>
+    <div className="app">
+      <header className="app-header">
+        <div className="header-inner">
         <h1>Document Intelligence</h1>
         <p>Upload invoices, check extraction, correct errors, search processed documents.</p>
+        </div>
       </header>
-      <main>
-        <div className="card">
+      <main className="app-main">
+        <section className="top-row">
+        <div className="card upload-card">
           <h2>Upload documents</h2>
           <p>Accepted: PDF, JPG, PNG, TIFF, XLSX, XLS, CSV. Multiple files at once.</p>
           <input type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.tiff,.xlsx,.xls,.csv" onChange={onUpload} />
-          {message && <p>{message}</p>}
+          {message && <p className="message">{message}</p>}
         </div>
 
-        <div className="card">
+        <div className="card search-card">
           <h2>Search</h2>
-          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Supplier, invoice number or keyword" />
-          <button onClick={onSearch}>Search</button>
-          <button className="secondary" onClick={() => { setQuery(""); refresh(); }}>Clear</button>
+          <div className="search-controls">
+            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Supplier, invoice number or keyword" />
+            <button onClick={onSearch}>Search</button>
+            <button className="secondary" onClick={() => { setQuery(""); refresh(); }}>Clear</button>
+          </div>
         </div>
 
-        <div className="card">
+        </section>
+
+        <div className="card documents-card">
           <h2>Documents ({docs.length})</h2>
-          <table>
+          <div className="table-wrap"><table className="docs-table">
             <thead>
               <tr><th>File</th><th>Invoice</th><th>Supplier</th><th>Total</th><th>Status</th><th>Actions</th></tr>
             </thead>
             <tbody>
               {docs.map((d) => (
                 <tr key={d.id}>
-                  <td>{d.filename}</td>
-                  <td>{d.invoice_number || "Not found"}</td>
-                  <td>{d.supplier_name || "Not found"}</td>
-                  <td>{d.total ?? "Not found"}</td>
-                  <td><span className={`badge ${d.status}`}>{d.status}</span></td>
-                  <td>
+                  <td className="cell-file" data-label="File">{d.filename}</td>
+                  <td data-label="Invoice">{d.invoice_number || "Not found"}</td>
+                  <td data-label="Supplier">{d.supplier_name || "Not found"}</td>
+                  <td data-label="Total">{d.total ?? "Not found"}</td>
+                  <td data-label="Status"><span className={`badge ${d.status}`}>{d.status}</span></td>
+                  <td className="cell-actions" data-label="Actions">
                     <button onClick={() => onSelect(d.id)}>Inspect</button>
                     {d.status === "failed" && <button className="secondary" onClick={() => onReprocess(d.id)}>Reprocess</button>}
                   </td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
           {docs.length === 0 && <p>No documents yet. Upload a sample invoice to start.</p>}
         </div>
 
         {selected && (
-          <div className="card">
+          <div className="card inspect-card">
             <h2>Inspect: {selected.filename}</h2>
             <p>Status: <span className={`badge ${selected.status}`}>{selected.status}</span></p>
             {selected.validation_errors && selected.validation_errors.length > 0 && (
@@ -135,7 +142,7 @@ export default function App() {
             )}
             {edit && (
               <div className="grid">
-                <div>
+                <div className="inspect-extracted">
                   <h3>Extracted fields</h3>
                   <Field label="Invoice number" value={edit.invoice_number} />
                   <Field label="Invoice date" value={edit.invoice_date} />
@@ -153,13 +160,13 @@ export default function App() {
                     ))}
                   </ul>
                 </div>
-                <div>
+                <div className="inspect-correct">
                   <h3>Correct values</h3>
-                  <label>Invoice number <input value={edit.invoice_number || ""} onChange={(e) => setEdit({ ...edit, invoice_number: e.target.value })} /></label><br />
-                  <label>Supplier <input value={edit.supplier_name || ""} onChange={(e) => setEdit({ ...edit, supplier_name: e.target.value })} /></label><br />
-                  <label>Subtotal <input type="number" step="0.01" value={edit.subtotal ?? ""} onChange={(e) => setEdit({ ...edit, subtotal: Number(e.target.value) })} /></label><br />
-                  <label>Tax <input type="number" step="0.01" value={edit.tax ?? ""} onChange={(e) => setEdit({ ...edit, tax: Number(e.target.value) })} /></label><br />
-                  <label>Total <input type="number" step="0.01" value={edit.total ?? ""} onChange={(e) => setEdit({ ...edit, total: Number(e.target.value) })} /></label><br />
+                  <label>Invoice number <input value={edit.invoice_number || ""} onChange={(e) => setEdit({ ...edit, invoice_number: e.target.value })} /></label>
+                  <label>Supplier <input value={edit.supplier_name || ""} onChange={(e) => setEdit({ ...edit, supplier_name: e.target.value })} /></label>
+                  <label>Subtotal <input type="number" step="0.01" value={edit.subtotal ?? ""} onChange={(e) => setEdit({ ...edit, subtotal: Number(e.target.value) })} /></label>
+                  <label>Tax <input type="number" step="0.01" value={edit.tax ?? ""} onChange={(e) => setEdit({ ...edit, tax: Number(e.target.value) })} /></label>
+                  <label>Total <input type="number" step="0.01" value={edit.total ?? ""} onChange={(e) => setEdit({ ...edit, total: Number(e.target.value) })} /></label>
                   <button onClick={onSaveCorrection}>Save correction</button>
                 </div>
               </div>
